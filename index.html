@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RSI Reference — Anaesthesia</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+  :root {
+    --bg:#0b0d12;--surface:#111420;--surface2:#171b27;--surface3:#1f2335;--surface4:#252a3d;
+    --border:#252a3d;--border2:#2e3450;--text:#cdd6f4;--text2:#a6adc8;--muted:#585b70;
+    --accent:#89b4fa;--accent2:#94e2d5;--warn:#f9e2af;--warn2:#e5a74a;
+    --danger:#f38ba8;--danger2:#c0566e;--success:#a6e3a1;--success2:#4cba7a;
+    --purple:#cba6f7;--pink:#f5c2e7;--peach:#fab387;--sky:#89dceb;
+    --mono:'JetBrains Mono',monospace;--sans:'DM Sans',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13.5px;line-height:1.65;min-height:100vh}
+  .header{background:var(--surface);border-bottom:1px solid var(--border2);padding:12px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:200}
+  .header-icon{width:32px;height:32px;background:linear-gradient(135deg,#4a90e2,#7c6ff7);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+  .header-info{flex:1}
+  .header-title{font-size:14px;font-weight:700}
+  .header-sub{font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+  .header-badges{display:flex;gap:6px;flex-wrap:wrap}
+  .hbadge{font-size:9.5px;font-family:var(--mono);font-weight:600;padding:2px 7px;border-radius:3px;letter-spacing:.06em}
+  .hb-blue{background:rgba(137,180,250,.12);border:1px solid rgba(137,180,250,.25);color:var(--accent)}
+  .hb-teal{background:rgba(148,226,213,.1);border:1px solid rgba(148,226,213,.2);color:var(--accent2)}
+  .hb-purple{background:rgba(203,166,247,.1);border:1px solid rgba(203,166,247,.2);color:var(--purple)}
+  .tab-nav{background:var(--surface);border-bottom:1px solid var(--border2);display:flex;overflow-x:auto;padding:0 10px;gap:1px;scrollbar-width:none;position:sticky;top:57px;z-index:190}
+  .tab-nav::-webkit-scrollbar{display:none}
+  .tab-btn{background:none;border:none;color:var(--muted);font-family:var(--sans);font-size:12px;font-weight:500;padding:9px 13px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .15s}
+  .tab-btn:hover{color:var(--text2)}
+  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .content{padding:14px 16px;max-width:860px;margin:0 auto}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block;animation:fadeIn .15s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .section-title{font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border2)}
+  .section-title:first-child{margin-top:0}
+  .card{background:var(--surface2);border:1px solid var(--border);border-radius:7px;margin-bottom:8px;overflow:hidden;transition:border-color .15s}
+  .card:hover{border-color:var(--border2)}
+  .card-header{padding:10px 13px;cursor:pointer;display:flex;align-items:center;gap:9px;user-select:none;transition:background .1s}
+  .card-header:hover{background:var(--surface3)}
+  .card-title{font-weight:600;font-size:13px;flex:1}
+  .card-arrow{color:var(--muted);font-size:12px;transition:transform .2s;flex-shrink:0}
+  .card.open .card-arrow{transform:rotate(90deg)}
+  .card-body{display:none;padding:0 13px 13px;border-top:1px solid var(--border)}
+  .card.open .card-body{display:block}
+  .chip{display:inline-block;font-family:var(--mono);font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;letter-spacing:.05em;flex-shrink:0}
+  .chip-red{background:rgba(243,139,168,.12);color:var(--danger);border:1px solid rgba(243,139,168,.22)}
+  .chip-yellow{background:rgba(249,226,175,.1);color:var(--warn2);border:1px solid rgba(249,226,175,.2)}
+  .chip-green{background:rgba(166,227,161,.1);color:var(--success2);border:1px solid rgba(166,227,161,.2)}
+  .chip-blue{background:rgba(137,180,250,.1);color:var(--accent);border:1px solid rgba(137,180,250,.2)}
+  .chip-purple{background:rgba(203,166,247,.1);color:var(--purple);border:1px solid rgba(203,166,247,.2)}
+  .chip-teal{background:rgba(148,226,213,.08);color:var(--accent2);border:1px solid rgba(148,226,213,.18)}
+  .chip-peach{background:rgba(250,179,135,.1);color:var(--peach);border:1px solid rgba(250,179,135,.2)}
+  .drug-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+  .drug-table th{background:var(--surface3);color:var(--muted);font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:6px 10px;text-align:left;border-bottom:1px solid var(--border2);white-space:nowrap}
+  .drug-table td{padding:8px 10px;border-bottom:1px solid rgba(37,42,61,.8);vertical-align:top}
+  .drug-table tr:last-child td{border-bottom:none}
+  .drug-table tr:hover td{background:rgba(255,255,255,.018)}
+  .drug-name{font-weight:700;font-family:var(--mono);font-size:12px;color:var(--accent)}
+  .drug-alias{font-size:10px;color:var(--muted);display:block}
+  .dose-val{font-family:var(--mono);color:var(--accent2);font-weight:600}
+  .info-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid rgba(37,42,61,.7);font-size:12.5px}
+  .info-row:last-child{border-bottom:none}
+  .info-label{color:var(--muted);font-size:10px;font-family:var(--mono);min-width:100px;padding-top:2px;flex-shrink:0}
+  .info-val{flex:1}
+  .alert{border-radius:6px;padding:9px 12px;margin:8px 0;font-size:12.5px;display:flex;gap:9px;align-items:flex-start}
+  .alert-icon{font-size:13px;margin-top:1px;flex-shrink:0}
+  .alert-red{background:rgba(243,139,168,.06);border:1px solid rgba(243,139,168,.18)}
+  .alert-yellow{background:rgba(249,226,175,.05);border:1px solid rgba(249,226,175,.16)}
+  .alert-blue{background:rgba(137,180,250,.05);border:1px solid rgba(137,180,250,.16)}
+  .alert-teal{background:rgba(148,226,213,.04);border:1px solid rgba(148,226,213,.14)}
+  .alert-green{background:rgba(166,227,161,.05);border:1px solid rgba(166,227,161,.14)}
+  .alert-purple{background:rgba(203,166,247,.05);border:1px solid rgba(203,166,247,.14)}
+  .steps{margin-top:10px}
+  .step{display:flex;gap:11px;margin-bottom:9px;align-items:flex-start}
+  .step-num{width:22px;height:22px;border-radius:50%;background:rgba(137,180,250,.12);border:1px solid rgba(137,180,250,.28);color:var(--accent);font-family:var(--mono);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+  .step-num.red{background:rgba(243,139,168,.12);border-color:rgba(243,139,168,.28);color:var(--danger)}
+  .step-num.green{background:rgba(166,227,161,.1);border-color:rgba(166,227,161,.25);color:var(--success2)}
+  .step-content{flex:1}
+  .step-title{font-weight:600;font-size:13px;margin-bottom:2px}
+  .step-desc{color:var(--text2);font-size:12px}
+  .g-pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);font-weight:600;padding:1px 7px;border-radius:3px;margin:2px 2px 2px 0}
+  .g-strong{background:rgba(166,227,161,.1);border:1px solid rgba(166,227,161,.22);color:var(--success2)}
+  .g-cond{background:rgba(249,226,175,.08);border:1px solid rgba(249,226,175,.2);color:var(--warn2)}
+  .g-bps{background:rgba(137,180,250,.08);border:1px solid rgba(137,180,250,.2);color:var(--accent)}
+  .g-insuff{background:rgba(88,91,112,.15);border:1px solid rgba(88,91,112,.25);color:var(--muted)}
+  .g-against{background:rgba(243,139,168,.08);border:1px solid rgba(243,139,168,.2);color:var(--danger)}
+  ul.cl{list-style:none;padding:0;margin-top:4px}
+  ul.cl li{padding:4px 0 4px 14px;position:relative;font-size:12.5px}
+  ul.cl li::before{content:'›';position:absolute;left:0;color:var(--muted);font-weight:700}
+  ul.cl li.warn::before{color:var(--warn2)}
+  ul.cl li.danger::before{color:var(--danger)}
+  ul.cl li.good::before{color:var(--success2)}
+  ul.cl li.accent::before{color:var(--accent)}
+  ul.cl li.purple::before{color:var(--purple)}
+  .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  @media(max-width:580px){.compare-grid{grid-template-columns:1fr}}
+  .compare-col{background:var(--surface3);border:1px solid var(--border2);border-radius:6px;padding:11px}
+  .compare-col-title{font-weight:700;font-size:12.5px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border2)}
+  .attending-note{background:rgba(137,180,250,.03);border:1px solid rgba(137,180,250,.12);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:9px 12px;margin:9px 0;font-size:12px;font-style:italic;color:#8a9bc4}
+  .attending-note strong{font-style:normal;color:var(--accent);font-size:9.5px;font-family:var(--mono);display:block;margin-bottom:4px;letter-spacing:.07em}
+  .yt-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,0,0,.1);border:1px solid rgba(255,60,60,.25);color:#ff6b6b;border-radius:5px;font-size:10.5px;font-family:var(--mono);font-weight:600;padding:4px 10px;cursor:pointer;text-decoration:none;transition:all .15s;letter-spacing:.04em}
+  .yt-btn:hover{background:rgba(255,0,0,.18);border-color:rgba(255,60,60,.4);color:#ff8080}
+  .yt-btn svg{width:13px;height:13px;flex-shrink:0}
+  .yt-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+  .yt-label{font-size:9.5px;font-family:var(--mono);color:var(--muted);letter-spacing:.06em;display:block;margin-bottom:5px}
+  .calc-panel{background:var(--surface3);border:1px solid var(--border2);border-radius:7px;padding:13px;margin-top:10px}
+  .calc-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .calc-input{background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:5px;padding:6px 10px;font-family:var(--mono);font-size:13px;width:90px;outline:none;transition:border-color .15s}
+  .calc-input:focus{border-color:var(--accent)}
+  .calc-label{font-size:12px;color:var(--text2)}
+  .calc-btn{background:rgba(137,180,250,.12);border:1px solid rgba(137,180,250,.25);color:var(--accent);border-radius:5px;padding:6px 14px;font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:.04em}
+  .calc-btn:hover{background:rgba(137,180,250,.2)}
+  .calc-drug-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(37,42,61,.7);font-size:12px}
+  .calc-drug-row:last-child{border-bottom:none}
+  .calc-drug-name{color:var(--text2);font-family:var(--mono)}
+  .calc-drug-dose{color:var(--accent2);font-family:var(--mono);font-weight:600}
+  .calc-drug-vol{color:var(--warn2);font-family:var(--mono);font-size:11px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:540px){.two-col{grid-template-columns:1fr}}
+  .timeline{margin-top:10px;position:relative}
+  .timeline::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--border2)}
+  .tl-item{display:flex;gap:14px;margin-bottom:12px;position:relative}
+  .tl-dot{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:var(--mono);font-weight:700;border:2px solid;z-index:1}
+  .tl-dot-blue{background:rgba(137,180,250,.15);border-color:var(--accent);color:var(--accent)}
+  .tl-dot-green{background:rgba(166,227,161,.12);border-color:var(--success2);color:var(--success2)}
+  .tl-dot-yellow{background:rgba(249,226,175,.1);border-color:var(--warn2);color:var(--warn2)}
+  .tl-dot-red{background:rgba(243,139,168,.12);border-color:var(--danger);color:var(--danger)}
+  .tl-dot-purple{background:rgba(203,166,247,.1);border-color:var(--purple);color:var(--purple)}
+  .tl-content{flex:1;padding-top:1px}
+  .tl-time{font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-bottom:1px}
+  .tl-title{font-weight:600;font-size:13px}
+  .tl-desc{font-size:12px;color:var(--text2);margin-top:2px}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  @media(max-width:500px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+  .stat-card{background:var(--surface3);border:1px solid var(--border2);border-radius:6px;padding:10px 12px;text-align:center}
+  .stat-val{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent)}
+  .stat-unit{font-size:10px;color:var(--muted)}
+  .stat-label{font-size:10.5px;color:var(--text2);margin-top:2px}
+  .footer{text-align:center;padding:20px 0 8px;color:var(--muted);font-size:10.5px;font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-icon">💉</div>
+  <div class="header-info">
+    <div class="header-title">RSI — Rapid Sequence Induction & Intubation</div>
+    <div class="header-sub">Comprehensive Anaesthesia Reference · Attending-Level</div>
+  </div>
+  <div class="header-badges">
+    <span class="hbadge hb-blue">SCCM 2023</span>
+    <span class="hbadge hb-teal">EUSEM 2024</span>
+    <span class="hbadge hb-purple">PUMA</span>
+  </div>
+</div>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('overview',this)">Overview</button>
+  <button class="tab-btn" onclick="showTab('assessment',this)">Airway Assess</button>
+  <button class="tab-btn" onclick="showTab('checklist',this)">Pre-RSI Check</button>
+  <button class="tab-btn" onclick="showTab('preoxygenation',this)">Pre-oxygenation</button>
+  <button class="tab-btn" onclick="showTab('induction',this)">Induction Agents</button>
+  <button class="tab-btn" onclick="showTab('nmba',this)">NMBAs</button>
+  <button class="tab-btn" onclick="showTab('procedure',this)">Procedure</button>
+  <button class="tab-btn" onclick="showTab('postintubation',this)">Post-Intubation</button>
+  <button class="tab-btn" onclick="showTab('failed',this)">Failed Airway</button>
+  <button class="tab-btn" onclick="showTab('special',this)">Special Cases</button>
+  <button class="tab-btn" onclick="showTab('dosecalc',this)">Dose Calc</button>
+  <button class="tab-btn" onclick="showTab('guidelines',this)">SCCM 2023</button>
+</div>
+
+<div class="content">
+
+<!-- OVERVIEW -->
+<div class="tab-panel active" id="tab-overview">
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val">≤2</div><div class="stat-unit">attempts</div><div class="stat-label">Max before declaring failed airway</div></div>
+    <div class="stat-card"><div class="stat-val">3–5</div><div class="stat-unit">min</div><div class="stat-label">Pre-oxygenation target duration</div></div>
+    <div class="stat-card"><div class="stat-val">EtCO₂</div><div class="stat-unit">gold std</div><div class="stat-label">ETT placement confirmation</div></div>
+    <div class="stat-card"><div class="stat-val">60s</div><div class="stat-unit">onset</div><div class="stat-label">Succinylcholine → fasciculations cease</div></div>
+    <div class="stat-card"><div class="stat-val">1.2</div><div class="stat-unit">mg/kg IBW</div><div class="stat-label">Rocuronium RSI dose</div></div>
+    <div class="stat-card"><div class="stat-val">16</div><div class="stat-unit">mg/kg</div><div class="stat-label">Sugammadex CICV rescue dose</div></div>
+  </div>
+  <div class="section-title">Definition</div>
+  <div class="alert alert-blue"><span class="alert-icon">ℹ</span><div>RSI is the near-simultaneous administration of a sedative-hypnotic induction agent and a fast-acting NMBA to rapidly achieve unconsciousness and flaccid paralysis — minimising the interval between loss of protective airway reflexes and cuff inflation, thereby reducing pulmonary aspiration risk.</div></div>
+  <div class="section-title">Indications</div>
+  <div class="two-col">
+    <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="card-title">Full Stomach / Aspiration Risk</span><span class="card-arrow">›</span></div><div class="card-body"><ul class="cl"><li>Last meal &lt;6h solids / &lt;2h clear fluids</li><li>Unknown fasting status (trauma)</li><li>Acute upper GI bleed</li><li>Gastric outlet obstruction / ileus</li><li>Morbid obesity (delayed gastric emptying)</li><li>Pregnancy ≥16 weeks</li><li>Hiatus hernia with reflux / diabetic gastroparesis</li><li>Opioids / severe pain (↓motility)</li></ul></div></div>
+    <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="card-title">Emergency Airway Failure</span><span class="card-arrow">›</span></div><div class="card-body"><ul class="cl"><li>Acute respiratory failure — hypoxic or hypercapnic</li><li>Airway protection: GCS ≤8</li><li>Status epilepticus</li><li>Impending obstruction: angioedema, burn, trauma</li><li>Cardiovascular collapse requiring airway control</li><li>Anticipated clinical deterioration</li></ul><div class="alert alert-yellow" style="margin-top:8px"><span class="alert-icon">⚠</span><div>RSI ≠ crash intubation. Apnoeic/pulseless patient → crash airway first, not drug-facilitated RSI.</div></div></div></div>
+  </div>
+  <div class="section-title">Absolute Contraindications</div>
+  <div class="alert alert-red"><span class="alert-icon">✕</span><div><strong>Complete upper airway obstruction</strong> → surgical airway first<br><strong>Loss of facial/oropharyngeal landmarks</strong> → surgical airway<br><strong>Predicted CICV with no rescue options</strong> → awake technique or surgical airway<br><span style="color:var(--muted);font-size:11px">"Full stomach" is NOT a contraindication — it is the primary indication for RSI.</span></div></div>
+  <div class="section-title">The 7 Ps Timeline</div>
+  <div class="timeline">
+    <div class="tl-item"><div class="tl-dot tl-dot-blue">P1</div><div class="tl-content"><div class="tl-time">T−10 min</div><div class="tl-title">Preparation</div><div class="tl-desc">SOAP-ME · team roles · backup plan verbalized · IV access · monitoring active</div></div></div>
+    <div class="tl-item"><div class="tl-dot tl-dot-blue">P2</div><div class="tl-content"><div class="tl-time">T−5 min</div><div class="tl-title">Pre-oxygenation</div><div class="tl-desc">NRM 15 L/min × 3–5 min · HFNC apnoeic O₂ on · target SpO₂ ≥95% (EtO₂ ≥90%)</div></div></div>
+    <div class="tl-item"><div class="tl-dot tl-dot-yellow">P3</div><div class="tl-content"><div class="tl-time">T−90 sec</div><div class="tl-title">Pre-treatment (Optional)</div><div class="tl-desc">Fentanyl 1–3 µg/kg (TBI/cardiac) · Lidocaine 1.5 mg/kg (asthma) · Atropine (paeds)</div></div></div>
+    <div class="tl-item"><div class="tl-dot tl-dot-green">P4</div><div class="tl-content"><div class="tl-time">T=0</div><div class="tl-title">Paralysis with Induction</div><div class="tl-desc">Induction agent → NMBA within 10 seconds · both pushed rapidly, unflushed then flush</div></div></div>
+    <div class="tl-item"><div class="tl-dot tl-dot-yellow">P5</div><div class="tl-content"><div class="tl-time">T+45–90 sec</div><div class="tl-title">Positioning & Protection</div><div class="tl-desc">Semi-Fowler 20–30° · no BVM unless SpO₂ &lt;80% · HFNC left on · cricoid: institutional protocol</div></div></div>
+    <div class="tl-item"><div class="tl-dot tl-dot-green">P6</div><div class="tl-content"><div class="tl-time">T+60–90 sec</div><div class="tl-title">Placement with Proof</div><div class="tl-desc">Laryngoscopy → ETT → EtCO₂ waveform × 6 breaths + auscultation</div></div></div>
+    <div class="tl-item"><div class="tl-dot tl-dot-purple">P7</div><div class="tl-content"><div class="tl-time">T+2 min</div><div class="tl-title">Post-intubation Management</div><div class="tl-desc">Secure tube · sedation/analgesia IMMEDIATELY · ventilator settings · hemodynamic recheck</div></div></div>
+  </div>
+</div>
+
+<!-- AIRWAY ASSESSMENT -->
+<div class="tab-panel" id="tab-assessment">
+  <div class="section-title">LEMON — Difficult Laryngoscopy</div>
+  <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="card-title">LEMON Assessment</span><span class="card-arrow">›</span></div><div class="card-body">
+    <div class="info-row"><div class="info-label">L — Look</div><div class="info-val">Facial trauma · obesity · short neck · large tongue · prognathism · beard · retrognathia</div></div>
+    <div class="info-row"><div class="info-label">E — Evaluate</div><div class="info-val">3-3-2 Rule: mouth opening ≥3 fingers · thyromental ≥3 fingers · hyoid-thyroid ≥2 fingers</div></div>
+    <div class="info-row"><div class="info-label">M — Mallampati</div><div class="info-val">Class III (soft palate + uvula base only) or IV (palate only) → high-risk laryngoscopy</div></div>
+    <div class="info-row"><div class="info-label">O — Obstruction</div><div class="info-val">Epiglottitis · foreign body · tumour · haematoma · angioedema · Ludwig's angina</div></div>
+    <div class="info-row"><div class="info-label">N — Neck mobility</div><div class="info-val">Ankylosing spondylitis · RA · C-spine precautions · previous surgery/radiation</div></div>
+  </div></div>
+  <div class="section-title">ROMAN — Difficult BVM · RODS — Difficult SGA</div>
+  <div class="compare-grid">
+    <div class="card open" style="margin:0"><div class="card-header" onclick="toggleCard(this)"><span class="card-title">ROMAN (BVM)</span><span class="card-arrow">›</span></div><div class="card-body">
+      <div class="info-row"><div class="info-label">R</div><div class="info-val">Radiation/Restriction · trismus</div></div>
+      <div class="info-row"><div class="info-label">O</div><div class="info-val">Obesity/Obstruction</div></div>
+      <div class="info-row"><div class="info-label">M</div><div class="info-val">Mask seal: beard, edentulous, trauma</div></div>
+      <div class="info-row"><div class="info-label">A</div><div class="info-val">Age &gt;55 (↓tissue compliance)</div></div>
+      <div class="info-row"><div class="info-label">N</div><div class="info-val">No teeth (poor mask seal)</div></div>
+    </div></div>
+    <div class="card open" style="margin:0"><div class="card-header" onclick="toggleCard(this)"><span class="card-title">RODS (SGA)</span><span class="card-arrow">›</span></div><div class="card-body">
+      <div class="info-row"><div class="info-label">R</div><div class="info-val">Restricted mouth opening &lt;2 fingers</div></div>
+      <div class="info-row"><div class="info-label">O</div><div class="info-val">Obstruction below SGA level</div></div>
+      <div class="info-row"><div class="info-label">D</div><div class="info-val">Disrupted airway anatomy</div></div>
+      <div class="info-row"><div class="info-label">S</div><div class="info-val">Stiff lungs: high airway pressures → SGA seal may fail</div></div>
+    </div></div>
+  </div>
+  <div class="section-title">Cormack-Lehane Grading</div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="card-title">Laryngoscopic View Classification</span><span class="card-arrow">›</span></div><div class="card-body">
+    <table class="drug-table"><thead><tr><th>Grade</th><th>View</th><th>FPS</th><th>Action</th></tr></thead><tbody>
+      <tr><td><span class="chip chip-green">I</span></td><td>Full glottis visible</td><td>&gt;95%</td><td>Proceed normally</td></tr>
+      <tr><td><span class="chip chip-green">II</span></td><td>Partial glottis / arytenoids</td><td>~85%</td><td>BURP · ELM · bougie</td></tr>
+      <tr><td><span class="chip chip-yellow">III</span></td><td>Epiglottis only</td><td>~50%</td><td>Bougie · VL · optimal position</td></tr>
+      <tr><td><span class="chip chip-red">IV</span></td><td>Nothing identifiable</td><td>&lt;10%</td><td>Call for help · SGA · CICO algorithm</td></tr>
+    </tbody></table>
+    <div class="attending-note"><strong>ATTENDING NOTE</strong>Grade III view doesn't mean failed intubation — it means use your bougie. Bougie should be on the table for every RSI. If you're making a third attempt without changing the operator, device, or position, you're compounding the error.</div>
+  </div></div>
+  <div class="section-title">RSI vs Awake Intubation Decision</div>
+  <div class="compare-grid">
+    <div class="compare-col"><div class="compare-col-title" style="color:var(--accent2)">RSI — Choose When:</div>
+      <ul class="cl"><li class="good">Difficult laryngoscopy predictors absent or manageable</li><li class="good">Rescue BVM/SGA oxygenation likely possible</li><li class="good">Patient uncooperative for awake technique</li><li class="good">Haemodynamic instability</li><li class="good">Time-critical situation</li></ul>
+    </div>
+    <div class="compare-col"><div class="compare-col-title" style="color:var(--warn2)">Awake FOI — Consider When:</div>
+      <ul class="cl"><li class="warn">LEMON ≥2 significant predictors</li><li class="warn">Difficult BVM AND difficult laryngoscopy simultaneously</li><li class="danger">Known impossible airway on previous attempt</li><li class="warn">Patient cooperative, time allows</li></ul>
+    </div>
+  </div>
+  <div class="attending-note"><strong>ATTENDING NOTE</strong>Awake intubation requires a cooperative, spontaneously breathing patient. In the combative, hypoxaemic trauma patient — that's simply not an option. Know your anatomy, commit to a device, and have your rescue plan on the table before you push any drug.</div>
+</div>
+
+<!-- PRE-RSI CHECKLIST -->
+<div class="tab-panel" id="tab-checklist">
+  <div class="section-title">SOAP-ME Equipment Checklist</div>
+  <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-red">S</span><span class="card-title">Suction — Check First</span><span class="card-arrow">›</span></div><div class="card-body"><ul class="cl"><li class="good">Yankauer connected and functioning at full suction · immediately accessible</li><li>Second suction device if active vomit/blood (SALAD technique)</li><li class="warn">Most critical check — blocked suction during aspiration is catastrophic</li></ul></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-blue">O</span><span class="card-title">Oxygen</span><span class="card-arrow">›</span></div><div class="card-body"><ul class="cl"><li class="good">NRM @ 15 L/min (pre-oxygenation)</li><li class="good">HFNC 40–60 L/min FiO₂ 1.0 (apnoeic oxygenation during laryngoscopy)</li><li>BVM connected — rescue use only · O₂ supply confirmed adequate</li></ul></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-yellow">A</span><span class="card-title">Airway Equipment</span><span class="card-arrow">›</span></div><div class="card-body"><ul class="cl"><li class="good">ETT: ♂ 7.5–8.0mm, ♀ 7.0–7.5mm · one size up and down available</li><li>Cuff tested · syringe ready</li><li class="good">Laryngoscope tested (light working) · Macintosh 3/4 default</li><li class="good">Video laryngoscope ready — preferred for difficult airway</li><li class="good">Bougie preloaded — on table, not in drawer</li><li>SGA (i-gel / LMA Fastrach) — rescue device</li><li class="danger">Cricothyrotomy kit: visible, accessible, open</li></ul></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-teal">P</span><span class="card-title">Pharmacy</span><span class="card-arrow">›</span></div><div class="card-body"><ul class="cl"><li class="good">Induction agent: drawn, labelled, dose verbally confirmed</li><li class="good">NMBA: drawn, labelled, dose confirmed</li><li class="good">Vasopressor: push-dose epi / noradrenaline ready or infusing</li><li class="good">Post-intubation sedation drawn (propofol / midazolam)</li><li class="good">Analgesic ready (fentanyl)</li><li class="good">Sugammadex immediately available if rocuronium used</li><li>Atropine available (bradycardia rescue / paeds)</li></ul></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-purple">M</span><span class="card-title">Monitoring</span><span class="card-arrow">›</span></div><div class="card-body"><ul class="cl"><li>SpO₂ — waveform confirmed (not just a number)</li><li>ECG — rate and rhythm</li><li>NIBP cycling 2-min intervals (or art line if haemodynamically unstable)</li><li class="good">EtCO₂ capnography circuit connected and ready</li></ul></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-peach">E</span><span class="card-title">Environment & Team</span><span class="card-arrow">›</span></div><div class="card-body"><ul class="cl"><li class="good">IV access: ≥1 working line (≥18G); 2 lines for high-risk</li><li>Bed at optimal intubating height · head end accessible</li><li class="good">Team briefed: intubator · drug nurse · C-spine assistant · recorder/timekeeper</li><li class="good"><strong>Backup plan verbalized aloud</strong> — Plans A/B/C announced to team</li><li>"Sterile cockpit" — no interruptions during laryngoscopy</li></ul></div></div>
+  <div class="attending-note"><strong>ATTENDING NOTE</strong>If you can't verbalize your backup plan to the team before pushing drugs, you're not ready. "Plan A: DL Mac 3 with bougie. Plan B: VL C-MAC. Plan C: i-gel. Cric kit is open on the side table." — takes 10 seconds and has saved lives. Do it every time.</div>
+</div>
+
+<!-- PRE-OXYGENATION -->
+<div class="tab-panel" id="tab-preoxygenation">
+  <div class="section-title">Goals</div>
+  <div class="alert alert-teal"><span class="alert-icon">🎯</span><div>Maximise O₂ stores in FRC via denitrogenation. Extends safe apnoea: room air ~1 min → 100% O₂ via NRM ~3–5 min → HFNC + NRM ~8–10 min (non-obese). Positioning and delivery device are both independently important.</div></div>
+  <div class="section-title">Positioning — SCCM 2023</div>
+  <div class="alert alert-green"><span class="alert-icon">✓</span><div><span class="g-cond g-pill">Conditional · Very Low QoE</span> <strong>Semi-Fowler 20–30°</strong> during RSI. Improves FRC, laryngoscopic view, ↓aspiration risk. Combine with sniffing position (ear-to-sternal-notch). Ramp obese patients.</div></div>
+  <div class="section-title">Modality by Context</div>
+  <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-green">ROUTINE</span><span class="card-title">Standard Patient (SpO₂ &gt;95%, no predicted difficult airway)</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="good">NRM @ 15 L/min × 3–5 min → standard and adequate</li><li class="good">HFNC 15–40 L/min FiO₂ 1.0 simultaneously for apnoeic oxygenation</li><li>8 vital-capacity breaths → equivalent if perfect seal</li><li>Target EtO₂ &gt;90% (if measured) or SpO₂ ≥97%</li></ul>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-blue">HFNO</span><span class="card-title">Anticipated Difficult Laryngoscopy — SCCM 2023</span><span class="card-arrow">›</span></div><div class="card-body">
+    <div class="alert alert-blue"><span class="alert-icon">📋</span><div><span class="g-cond g-pill">Conditional · Low QoE</span> Suggest HFNO when difficult laryngoscopy is anticipated.</div></div>
+    <ul class="cl"><li class="good">HFNC @ 60 L/min FiO₂ 1.0 — left on throughout laryngoscopy attempt</li><li>Extends safe apnoea: non-obese ~8–10 min; obese/ARDS ~3–5 min</li><li class="warn">Less effective with significant V/Q mismatch or shunt physiology — does not recruit alveoli</li></ul>
+    <div class="yt-label">▶ WATCH ON YOUTUBE</div>
+    <div class="yt-row">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=high+flow+nasal+cannula+apnoeic+oxygenation+intubation" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> HFNC Apnoeic Oxygenation</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=delayed+sequence+intubation+DSI+ketamine+preoxygenation" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> DSI — Ketamine Pre-oxygenation</a>
+    </div>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-red">NIPPV</span><span class="card-title">Severe Hypoxaemia (PaO₂/FiO₂ &lt;150) — SCCM 2023</span><span class="card-arrow">›</span></div><div class="card-body">
+    <div class="alert alert-yellow"><span class="alert-icon">📋</span><div><span class="g-cond g-pill">Conditional · Low QoE</span> Suggest NIPPV (NIV/BiPAP) for pre-oxygenation in severe hypoxaemia.</div></div>
+    <ul class="cl"><li class="good">BiPAP: IPAP 12–16 cmH₂O · EPAP 5–8 cmH₂O · FiO₂ 1.0 × 3–5 min</li><li>Recruits collapsed alveoli before induction — critical in ARDS, pulmonary oedema</li><li class="warn">Maintain tight seal until drug onset, then transition rapidly to laryngoscopy</li></ul>
+    <div class="yt-row">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=NIV+BiPAP+preoxygenation+before+RSI+intubation" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> NIV Pre-oxygenation</a>
+    </div>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-yellow">DSI</span><span class="card-title">Agitated Patient — Delayed Sequence Intubation (SCCM 2023)</span><span class="card-arrow">›</span></div><div class="card-body">
+    <div class="alert alert-blue"><span class="alert-icon">📋</span><div><span class="g-cond g-pill">Conditional · Very Low QoE</span> Suggest medication-assisted pre-oxygenation when patient cannot tolerate conventional oxygenation devices.</div></div>
+    <ul class="cl"><li class="good">Ketamine 0.5–1 mg/kg IV → dissociative sedation · preserves airway tone and respiratory drive</li><li>Pre-oxygenate adequately with HFNC/NRM once calm (3–5 min), THEN NMBA</li><li>RCT 2023 (n=200 trauma): DSI 8% vs RSI 35% peri-intubation hypoxia (p&lt;0.001)</li><li class="warn">Not suitable if patient is already apnoeic or in arrest</li></ul>
+  </div></div>
+</div>
+
+<!-- INDUCTION AGENTS -->
+<div class="tab-panel" id="tab-induction">
+  <div class="alert alert-blue"><span class="alert-icon">📋</span><div><strong>SCCM 2023:</strong> <span class="g-cond g-pill">Conditional · Moderate QoE</span> No significant difference between etomidate and other agents (ketamine, midazolam, propofol) regarding mortality, peri-intubation hypotension, or vasopressor use. Individualise by haemodynamics.</div></div>
+  <div class="section-title">Agent Comparison</div>
+  <table class="drug-table"><thead><tr><th>Agent</th><th>IV Dose</th><th>Onset</th><th>Duration</th><th>Haemo</th><th>Key Notes</th></tr></thead><tbody>
+    <tr><td><span class="drug-name">Ketamine</span><span class="drug-alias">Ketalar</span></td><td><span class="dose-val">1–2 mg/kg</span><br><span style="font-size:10.5px;color:var(--muted)">Shock: 0.5–1 mg/kg<br>DSI: 0.5 mg/kg</span></td><td>45–60s</td><td>10–20 min</td><td><span class="chip chip-green">↑BP/HR</span></td><td>Sympathomimetic (exhaustible in late shock). Bronchodilator. ↑secretions. TBI: no longer CI — preserves CPP.</td></tr>
+    <tr><td><span class="drug-name">Etomidate</span><span class="drug-alias">Amidate</span></td><td><span class="dose-val">0.2–0.3 mg/kg</span><br><span style="font-size:10.5px;color:var(--muted)">Shock: 0.1–0.15 mg/kg</span></td><td>15–45s</td><td>5–15 min</td><td><span class="chip chip-blue">Neutral</span></td><td>Single-dose adrenal suppression (cortisol blunted 12–24h). SCCM 2023: against routine post-etomidate steroids. Pain on injection.</td></tr>
+    <tr><td><span class="drug-name">Propofol</span><span class="drug-alias">Diprivan</span></td><td><span class="dose-val">1–2 mg/kg</span><br><span style="font-size:10.5px;color:var(--muted)">Elderly/unstable: 0.5 mg/kg</span></td><td>15–45s</td><td>5–10 min</td><td><span class="chip chip-red">↓↓BP</span></td><td>Best airway reflex suppression. Significant vasodilation + negative inotropy. EUSEM: explicitly not recommended in critically ill. Safe in haemodynamically stable elective RSI.</td></tr>
+    <tr><td><span class="drug-name">Midazolam</span><span class="drug-alias">Versed</span></td><td><span class="dose-val">0.1–0.3 mg/kg</span></td><td>60–90s</td><td>15–30 min</td><td><span class="chip chip-yellow">↓BP</span></td><td>Slow onset — not ideal for RSI. Synergistic hypotension with opioids. No analgesia. Use only when alternatives unavailable.</td></tr>
+    <tr><td><span class="drug-name">Thiopental</span></td><td><span class="dose-val">3–5 mg/kg</span></td><td>10–30s</td><td>5–10 min</td><td><span class="chip chip-red">↓↓BP</span></td><td>Historical gold standard. Unavailable in most modern formularies including Indonesia. Porphyria CI.</td></tr>
+  </tbody></table>
+  <div class="section-title">Clinical Decision Guide</div>
+  <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-red">SHOCK</span><span class="card-title">Haemodynamic Instability</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="good">Ketamine 0.5–1 mg/kg → first choice</li><li class="good">Etomidate 0.2 mg/kg → acceptable alternative</li><li class="danger">Propofol → absolutely avoid</li><li class="warn">Peri-arrest: ketamine 0.25 mg/kg or etomidate 0.1 mg/kg (halved doses)</li><li>Push-dose epi (10–20 µg IV) before or immediately after induction</li></ul>
+    <div class="attending-note"><strong>ATTENDING NOTE</strong>Ketamine's sympathomimetic effect depends on endogenous catecholamine reserve — which may be depleted in late refractory shock. Pre-emptive vasopressors are not optional in these patients.</div>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-yellow">TBI</span><span class="card-title">TBI / Raised ICP</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="good">Ketamine: dogma of CI in TBI is overturned. Meta-analyses show no worse outcome; haemodynamic stability benefit outweighs marginal ICP concern.</li><li class="good">Etomidate: still solid — neutral haemodynamics, minimal ICP effect</li><li class="warn">Fentanyl 1–3 µg/kg 60–90s before: blunts laryngoscopy-induced ICP spike</li><li class="danger">Avoid hypotension — single SBP &lt;90 mmHg in TBI worsens outcome significantly</li></ul>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-teal">ASTHMA</span><span class="card-title">Bronchospasm / Status Asthmaticus</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="good">Ketamine 1.5–2 mg/kg → bronchodilator, preferred agent</li><li class="warn">Succinylcholine: theoretical histamine release → rocuronium preferred</li><li>Lidocaine 1.5 mg/kg IV 2–3 min before laryngoscopy → attenuates reflex bronchospasm</li></ul>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-purple">CARDIAC</span><span class="card-title">IHD / Aortic Stenosis / PHT</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="good">Etomidate → preferred (neutral haemodynamics)</li><li class="warn">Ketamine: tachycardia/hypertension may worsen ischaemia — use lower dose if unavoidable</li><li class="danger">Propofol → avoid in AS and PHT (preload/afterload sensitive)</li><li>Fentanyl 1–3 µg/kg pre-treatment: attenuates hypertensive laryngoscopy response</li><li class="warn">Arterial line pre-intubation if time allows · vasopressors running before induction</li></ul>
+  </div></div>
+  <div class="yt-label">▶ WATCH ON YOUTUBE</div>
+  <div class="yt-row">
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=ketamine+RSI+induction+emergency+haemodynamic" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> Ketamine RSI</a>
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=etomidate+adrenal+suppression+emergency+intubation" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> Etomidate & Adrenal</a>
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=RSI+induction+agent+selection+guide" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> RSI Drug Selection</a>
+  </div>
+</div>
+
+<!-- NMBAs -->
+<div class="tab-panel" id="tab-nmba">
+  <div class="alert alert-blue"><span class="alert-icon">📋</span><div><span class="g-strong g-pill">Strong · Low QoE (SCCM 2023)</span> Administer NMBA when sedative-hypnotic used for intubation. <span class="g-cond g-pill">Conditional · Low QoE</span> Either rocuronium or succinylcholine acceptable when no contraindications exist.</div></div>
+  <div class="section-title">Head-to-Head</div>
+  <div class="compare-grid">
+    <div class="compare-col"><div class="compare-col-title" style="color:var(--accent2)">Succinylcholine (Suxamethonium)</div>
+      <div class="info-row"><div class="info-label">Class</div><div class="info-val">Depolarising NMBA</div></div>
+      <div class="info-row"><div class="info-label">RSI dose</div><div class="info-val"><span class="dose-val">1.5 mg/kg TBW</span><br>Paeds: 2 mg/kg (&lt;10kg), 1.5 mg/kg (&gt;10kg)<br>Obese: IBW + 40% excess weight</div></div>
+      <div class="info-row"><div class="info-label">Onset</div><div class="info-val">45–60 sec · watch fasciculations cease</div></div>
+      <div class="info-row"><div class="info-label">Duration</div><div class="info-val">8–12 min (pseudocholinesterase)</div></div>
+      <div class="info-row"><div class="info-label">Key advantage</div><div class="info-val">Shortest offset → spontaneous recovery if CICV</div></div>
+      <div class="info-row"><div class="info-label">Reversal</div><div class="info-val">None — awaits plasma esterase metabolism</div></div>
+    </div>
+    <div class="compare-col"><div class="compare-col-title" style="color:var(--warn2)">Rocuronium</div>
+      <div class="info-row"><div class="info-label">Class</div><div class="info-val">Non-depolarising NMBA</div></div>
+      <div class="info-row"><div class="info-label">RSI dose</div><div class="info-val"><span class="dose-val">1.2 mg/kg IBW</span><br>Standard 0.6 mg/kg → too slow for RSI</div></div>
+      <div class="info-row"><div class="info-label">Onset</div><div class="info-val">60–90 sec @ 1.2 mg/kg</div></div>
+      <div class="info-row"><div class="info-label">Duration</div><div class="info-val">45–70 min — prolonged; risk of unrecognised awareness</div></div>
+      <div class="info-row"><div class="info-label">Key advantage</div><div class="info-val">No succinylcholine CI · reversible with sugammadex · CICV rescue</div></div>
+      <div class="info-row"><div class="info-label">Reversal</div><div class="info-val">Sugammadex 16 mg/kg → ~90 sec reversal in CICV</div></div>
+    </div>
+  </div>
+  <div class="section-title">Succinylcholine Contraindications</div>
+  <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-red">CI → USE ROCURONIUM</span><span class="card-title">Succinylcholine Contraindications</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="danger">Hyperkalaemia (K⁺ &gt;5.5 mEq/L or at risk)</li><li class="danger">Burns &gt;24–48h (↑extrajunctional AChR → K⁺ surge)</li><li class="danger">Crush injury / established rhabdomyolysis</li><li class="danger">Denervation: SCI &gt;24h, stroke (subacute/chronic), prolonged immobility &gt;72h</li><li class="danger">Neuromuscular disease: Duchenne MD, myotonias, periodic paralysis</li><li class="danger">Personal/family history of malignant hyperthermia</li><li class="danger">Known pseudocholinesterase deficiency</li><li class="warn">Acute renal failure alone — NOT a CI if K⁺ is normal</li><li class="warn">Open globe injury — commonly listed CI; evidence weak but most anaesthetists use rocuronium</li></ul>
+  </div></div>
+  <div class="section-title">Sugammadex Reversal Guide</div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-teal">REVERSAL</span><span class="card-title">Sugammadex Dosing</span><span class="card-arrow">›</span></div><div class="card-body">
+    <table class="drug-table"><thead><tr><th>Scenario</th><th>Dose</th><th>Expected Reversal</th></tr></thead><tbody>
+      <tr><td>CICV — Immediate</td><td><span class="dose-val" style="color:var(--danger)">16 mg/kg TBW IV</span></td><td>~60–90 sec</td></tr>
+      <tr><td>Deep block (PTC 1–2)</td><td><span class="dose-val">4 mg/kg IV</span></td><td>3–5 min</td></tr>
+      <tr><td>Moderate block (T2 TOF)</td><td><span class="dose-val">2 mg/kg IV</span></td><td>5–10 min</td></tr>
+      <tr><td>Shallow block (TOF &gt;0.9)</td><td><span class="dose-val">0.5–1 mg/kg IV</span></td><td>~5 min</td></tr>
+    </tbody></table>
+    <div class="alert alert-yellow" style="margin-top:10px"><span class="alert-icon">⚠</span><div>Sugammadex must be immediately at bedside when rocuronium used for RSI. If it's in the pharmacy 3 floors away, it's useless in a CICV scenario. Know your hospital formulary — in Indonesian district hospitals, stock availability is variable.</div></div>
+    <div class="attending-note"><strong>ATTENDING NOTE</strong>The "roc + sugammadex" strategy gives you a rescue option succinylcholine can never offer. But sugammadex is expensive. At ~Rp 600–900k/vial and 200 mg/vial, a CICV reversal dose in a 70 kg patient costs Rp 3–4M. Know what's stocked before you commit to rocuronium.</div>
+  </div></div>
+  <div class="yt-label">▶ WATCH ON YOUTUBE</div>
+  <div class="yt-row">
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=rocuronium+vs+succinylcholine+RSI+NMBA" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> Roc vs Sux</a>
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=sugammadex+reversal+rocuronium+CICV+rescue" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> Sugammadex Rescue</a>
+  </div>
+</div>
+
+<!-- PROCEDURE -->
+<div class="tab-panel" id="tab-procedure">
+  <div class="section-title">Execution Sequence</div>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Position</div><div class="step-desc">Semi-Fowler 20–30° + sniffing position (ear-to-sternal-notch) · ramp obese patients · optimise before drugs</div></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Pre-oxygenate</div><div class="step-desc">NRM 15 L/min × 3–5 min + HFNC 40–60 L/min FiO₂ 1.0 (apnoeic oxygenation running simultaneously)</div></div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Pre-treatment (if indicated)</div><div class="step-desc">Fentanyl 1–3 µg/kg (TBI/cardiac) 60–90s before · Lidocaine 1.5 mg/kg (asthma) · Atropine (paeds)</div></div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Induction + NMBA (within 10 sec)</div><div class="step-desc">Verbally confirm drug · dose · route. Induction agent → NMBA immediately after. Flush both rapidly.</div></div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-content"><div class="step-title">Apnoeic Pause</div><div class="step-desc">Sux: 45–60s (fasciculations → cessation) · Roc 1.2 mg/kg: 60–90s · No BVM unless SpO₂ &lt;80% · HFNC on throughout</div></div></div>
+    <div class="step"><div class="step-num">6</div><div class="step-content"><div class="step-title">Laryngoscopy</div><div class="step-desc">Confirm jaw lax · correct grip · DL or VL · BURP/ELM as needed · bougie at hand</div></div></div>
+    <div class="step"><div class="step-num">7</div><div class="step-content"><div class="step-title">Intubation</div><div class="step-desc">Pass ETT through cords under vision · inflate cuff · remove stylet/bougie · connect capnography</div></div></div>
+    <div class="step"><div class="step-num green">8</div><div class="step-content"><div class="step-title">Confirm Placement</div><div class="step-desc"><strong>EtCO₂ waveform × 6 breaths</strong> (gold standard) · bilateral auscultation · SpO₂ maintained · CXR ordered</div></div></div>
+    <div class="step"><div class="step-num green">9</div><div class="step-content"><div class="step-title">Secure & Post-intubation</div><div class="step-desc">Fix ETT (♂ ~23 cm, ♀ ~21 cm at teeth) · start sedation/analgesia IMMEDIATELY · ventilator settings · hemodynamic recheck</div></div></div>
+  </div>
+  <div class="section-title">Video Laryngoscopy</div>
+  <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-green">PREFERRED</span><span class="card-title">VL vs Direct Laryngoscopy — Evidence</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="good">VL improves first-pass success especially in critically ill and difficult airways</li><li class="warn">Visualisation ≠ intubation — hyperangulated blades (GlideScope, C-MAC D-blade) improve view but need stylet/bougie for tube delivery</li><li>Standard geometry blades (C-MAC Mac 3/4, McGrath): view improvement + easier tube delivery angle</li><li class="warn">Soiling/blood on camera → view lost → have backup DL ready · consider SALAD technique</li></ul>
+  </div></div>
+  <div class="section-title">Cricoid Pressure</div>
+  <div class="alert alert-yellow"><span class="alert-icon">⚠</span><div><strong>Controversial — not endorsed in SCCM 2023 recommendations (insufficient evidence).</strong> Cochrane 2015: no conclusive benefit; potential to worsen laryngoscopic view and impede SGA placement.</div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="card-title">If Applied: Technique & When to Release</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li>10 N before induction → increase to 30 N at loss of consciousness</li><li class="danger">Release immediately if: grade III/IV view · SGA needed · active vomiting</li><li class="warn">Never insist on maintaining cricoid if it's worsening your view — the dogma of "never release" has caused failed airways</li></ul>
+    <div class="attending-note"><strong>ATTENDING NOTE</strong>I still use it selectively — bowel obstruction, massive distension, active GI bleed. I release without hesitation at a grade III or IV view. It's a tool, not a religion.</div>
+  </div></div>
+  <div class="yt-label">▶ WATCH ON YOUTUBE — PROCEDURAL VIDEOS</div>
+  <div class="yt-row">
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=RSI+rapid+sequence+intubation+step+by+step" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> RSI Full Procedure</a>
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=video+laryngoscopy+CMAC+GlideScope+technique" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> Video Laryngoscopy</a>
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=bougie+assisted+intubation+grade+III+view" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> Bougie-Assisted Intubation</a>
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=SALAD+suction+assisted+laryngoscopy+airway+decontamination" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> SALAD Technique</a>
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=waveform+capnography+ETT+confirmation+intubation" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> EtCO₂ Confirmation</a>
+  </div>
+</div>
+
+<!-- POST-INTUBATION -->
+<div class="tab-panel" id="tab-postintubation">
+  <div class="alert alert-red"><span class="alert-icon">⚠</span><div>Post-intubation cardiovascular collapse is one of the most preventable deaths in emergency airway management. Anticipate and pre-empt — do not react.</div></div>
+  <div class="section-title">Immediate Post-Intubation Checklist</div>
+  <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-red">PRIORITY</span><span class="card-title">First 5 Minutes</span><span class="card-arrow">›</span></div><div class="card-body">
+    <div class="steps">
+      <div class="step"><div class="step-num green">1</div><div class="step-content"><div class="step-title">Confirm ETT Position</div><div class="step-desc">EtCO₂ waveform × 6 breaths · bilateral auscultation · secure tube (♂ ~23 cm, ♀ ~21 cm at teeth) · CXR ordered</div></div></div>
+      <div class="step"><div class="step-num red">2</div><div class="step-content"><div class="step-title">Sedation & Analgesia — IMMEDIATELY</div><div class="step-desc">Never leave patient awake and paralysed. Propofol 1–4 mg/kg/h OR midazolam 0.02–0.1 mg/kg/h · Fentanyl 25–50 µg bolus then infusion. Target RASS −1 to 0.</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Haemodynamic Reassessment</div><div class="step-desc">BP · HR · SpO₂ recheck within 2 min · vasopressor if MAP &lt;65 mmHg</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Ventilator Settings</div><div class="step-desc">VC-AC · Vt 6–8 mL/kg IBW · RR 14–18 · PEEP 5 cmH₂O · FiO₂ 1.0 → titrate to SpO₂ 94–98%</div></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-content"><div class="step-title">NG Tube if Indicated</div><div class="step-desc">Gastric decompression if distension · confirm position before use</div></div></div>
+      <div class="step"><div class="step-num">6</div><div class="step-content"><div class="step-title">Documentation</div><div class="step-desc">Airway assessment · drugs · attempts · intubating conditions · ETT size and depth · operator</div></div></div>
+    </div>
+  </div></div>
+  <div class="section-title">Acute Deterioration — DOPES</div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-red">DOPES</span><span class="card-title">Acute Deterioration Post-Intubation</span><span class="card-arrow">›</span></div><div class="card-body">
+    <div class="info-row"><div class="info-label">D — Displaced</div><div class="info-val">ETT dislodged · right mainstem · oesophageal intubation → reconfirm EtCO₂</div></div>
+    <div class="info-row"><div class="info-label">O — Obstructed</div><div class="info-val">Kinking · mucus plug · biting · bronchospasm → suction · confirm catheter passes freely</div></div>
+    <div class="info-row"><div class="info-label">P — Pneumothorax</div><div class="info-val">Tension PTX → unilateral absent breath sounds + haemodynamic collapse → needle decompression now</div></div>
+    <div class="info-row"><div class="info-label">E — Equipment</div><div class="info-val">Circuit disconnect · ventilator malfunction · O₂ failure → BVM if in doubt</div></div>
+    <div class="info-row"><div class="info-label">S — Stack/Stacking</div><div class="info-val">Auto-PEEP (breath stacking in obstructive physiology) → disconnect circuit briefly → passive exhalation</div></div>
+  </div></div>
+  <div class="section-title">Lung-Protective Ventilation Settings</div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="card-title">Initial Ventilator Settings — Starting Point</span><span class="card-arrow">›</span></div><div class="card-body">
+    <table class="drug-table"><thead><tr><th>Parameter</th><th>Default</th><th>Adjustment</th></tr></thead><tbody>
+      <tr><td>Mode</td><td>VC-AC</td><td>Adjust to patient's mechanics and effort</td></tr>
+      <tr><td>Tidal Volume</td><td><span class="dose-val">6–8 mL/kg IBW</span></td><td>6 mL/kg IBW strict in ARDS</td></tr>
+      <tr><td>Respiratory Rate</td><td><span class="dose-val">14–18 /min</span></td><td>Titrate to EtCO₂/PaCO₂ target</td></tr>
+      <tr><td>PEEP</td><td><span class="dose-val">5 cmH₂O</span></td><td>↑ to 8–15 in ARDS; ↓ in obstructive</td></tr>
+      <tr><td>FiO₂</td><td><span class="dose-val">1.0 initially</span></td><td>Titrate to SpO₂ 94–98%; avoid hyperoxia</td></tr>
+      <tr><td>I:E ratio</td><td>1:2</td><td>1:3–4 in obstructive (time for exhalation)</td></tr>
+      <tr><td>Plateau pressure</td><td>&lt;30 cmH₂O</td><td>↓Vt or RR if exceeded</td></tr>
+    </tbody></table>
+    <div class="attending-note"><strong>ATTENDING NOTE</strong>IBW matters. Tidal volume on actual weight in an obese patient = barotrauma. IBW male = 50 + 2.3 × (height[cm] ÷ 2.54 − 60). Female = 45.5 + 2.3 × (height[cm] ÷ 2.54 − 60). Memorize this or have it on your phone.</div>
+  </div></div>
+</div>
+
+<!-- FAILED AIRWAY -->
+<div class="tab-panel" id="tab-failed">
+  <div class="alert alert-red"><span class="alert-icon">✕</span><div><strong>Failed airway</strong> = failure to maintain SpO₂ ≥90% OR failure to intubate after ≤3 attempts (best operator). Declare early. Call for help immediately. Do not persist silently.</div></div>
+  <div class="section-title">Failed Airway Algorithm</div>
+  <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-red">CRITICAL</span><span class="card-title">Step-by-Step Response</span><span class="card-arrow">›</span></div><div class="card-body">
+    <div class="steps">
+      <div class="step"><div class="step-num red">!</div><div class="step-content"><div class="step-title">DECLARE — Call for Help — Assign Roles</div><div class="step-desc">After ≤2 attempts (≤3 if improving view each time). Verbalize: "This is a failed airway."</div></div></div>
+      <div class="step"><div class="step-num">A</div><div class="step-content"><div class="step-title">Can I Oxygenate?</div><div class="step-desc">YES → maintain SpO₂ while optimising. Change operator, device (DL→VL or VL→DL), position. Add bougie. Max 3 total attempts.</div></div></div>
+      <div class="step"><div class="step-num">B</div><div class="step-content"><div class="step-title">Can't Intubate — CAN Ventilate</div><div class="step-desc">Insert SGA (i-gel/LMA-Fastrach). Maintain oxygenation. Plan definitive airway: awake FOI through SGA or semi-elective surgical.</div></div></div>
+      <div class="step"><div class="step-num red">C</div><div class="step-content"><div class="step-title">CICV — Surgical Airway NOW</div><div class="step-desc"><strong>No more ETT attempts.</strong><br>• Scalpel-bougie-tube cricothyroidotomy (adults)<br>• Needle cric (immediate bridge, paeds) → surgical cric<br>• If rocuronium used: Sugammadex 16 mg/kg IV simultaneously</div></div></div>
+    </div>
+  </div></div>
+  <div class="section-title">Optimisation Before Next Attempt</div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="card-title">Change Something Meaningful</span><span class="card-arrow">›</span></div><div class="card-body">
+    <div class="alert alert-yellow"><span class="alert-icon">⚠</span><div>Never repeat the same attempt with the same setup. Change at least one meaningful variable between every attempt.</div></div>
+    <ul class="cl"><li class="good">Change operator → most experienced available</li><li class="good">Change device → DL↔VL · hyperangulated↔standard geometry</li><li class="good">Change position → further ramp · head extension · BURP/ELM</li><li class="good">Add bougie → use on every second attempt if not used on first</li><li class="good">Optimise NMBA → confirm adequate paralysis</li><li>Clear field → SALAD if contaminated</li></ul>
+  </div></div>
+  <div class="section-title">Scalpel-Bougie Cricothyroidotomy</div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-red">SURGICAL AIRWAY</span><span class="card-title">Scalpel-Bougie-Tube Technique</span><span class="card-arrow">›</span></div><div class="card-body">
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Identify CTM</div><div class="step-desc">Laryngeal Handshake: stabilise larynx thumb + middle finger · index finger identifies CTM (soft spot between thyroid and cricoid cartilages)</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Bold Horizontal Incision</div><div class="step-desc">Simultaneous skin + CTM stab · 1–2 cm · no timid cuts — a gentle nick will not accept a bougie</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Bougie Insertion</div><div class="step-desc">Insert bougie caudally into trachea · confirm tracheal clicks or carina holdup (~30 cm)</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Railroad ETT 6.0</div><div class="step-desc">Advance cuffed ETT 6.0 over bougie · inflate cuff · confirm EtCO₂</div></div></div>
+      <div class="step"><div class="step-num green">5</div><div class="step-content"><div class="step-title">Secure & Plan Tracheostomy</div><div class="step-desc">Fix tube · document depth · arrange definitive tracheostomy at appropriate time</div></div></div>
+    </div>
+    <div class="attending-note"><strong>ATTENDING NOTE</strong>The biggest cause of cricothyrotomy failure is timidity. Make a bold, decisive incision through skin and membrane simultaneously. Practice this on a model before you need it in a CICV — once your hand is shaking and the monitor is alarming is not the time to learn the feel of it.</div>
+    <div class="yt-label">▶ WATCH ON YOUTUBE</div>
+    <div class="yt-row">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=scalpel+bougie+cricothyrotomy+CICV+emergency" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> Scalpel-Bougie Cric</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=CICO+cannot+intubate+cannot+oxygenate+algorithm" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> CICO Algorithm</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=laryngeal+handshake+cricothyroid+membrane+palpation" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> CTM Identification</a>
+    </div>
+  </div></div>
+</div>
+
+<!-- SPECIAL CASES -->
+<div class="tab-panel" id="tab-special">
+  <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-purple">OB</span><span class="card-title">Obstetric RSI (≥16 weeks)</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="danger">RSI mandatory — ↑aspiration risk: ↑gastrin, ↓LOS tone, delayed gastric emptying</li><li class="good">Ramp position · aortocaval compression prevention · ↓FRC in pregnancy</li><li class="warn">Rapid desaturation: ↑O₂ consumption + ↓FRC → more aggressive pre-oxygenation critical</li><li class="good">Succinylcholine 1.5 mg/kg preferred (fastest offset for CICV)</li><li class="warn">Mallampati class worsens progressively in pregnancy/labour — assume more difficult</li><li class="good">Video laryngoscopy as first-line attempt · antacid prophylaxis if time allows</li></ul>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-blue">PAEDS</span><span class="card-title">Paediatric RSI</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="warn">Rapid desaturation — ↑VO₂/FRC ratio: pre-oxygenation is the most critical step</li><li class="good">Atropine 0.02 mg/kg IV (min 0.1 mg) pre-treatment: prevents vagally-mediated bradycardia &lt;5 years</li><li>Succinylcholine: 2 mg/kg &lt;10 kg; 1.5 mg/kg &gt;10 kg · Rocuronium 1.2 mg/kg if CI</li><li class="good">ETT cuffed: age/4 + 3.5 · uncuffed: age/4 + 4 · Oral depth: age/2 + 12</li><li>Larynx relatively anterior/cephalad in infants → Miller blade preferred &lt;2 yrs</li><li class="danger">Succinylcholine in undiagnosed Duchenne MD → hyperkalaemic arrest: avoid if neuromuscular disease suspected</li></ul>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-yellow">OBESE</span><span class="card-title">Morbid Obesity (BMI &gt;35)</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="good">Ramp position essential: ear-to-sternal-notch alignment critical for view</li><li>HFNC apnoeic oxygenation mandatory (↓safe apnoea time despite pre-oxygenation)</li><li class="good">Succinylcholine: TBW · Rocuronium: IBW (TBW → prolonged block)</li><li class="good">Video laryngoscopy first-line · PEEP 8–10 post-intubation (↑FRC, prevent atelectasis)</li></ul>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-yellow">C-SPINE</span><span class="card-title">Suspected Cervical Spine Injury</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="good">RSI is NOT contraindicated in suspected C-spine injury</li><li class="good">Manual in-line stabilisation (MILS) during laryngoscopy — not full neutral position</li><li class="warn">MILS worsens laryngoscopic view → video laryngoscopy preferred</li><li>Remove anterior collar during laryngoscopy (MILS maintained) → improves mouth opening</li><li class="warn">Succinylcholine: safe in acute (&lt;24h) SCI; contraindicated in subacute/chronic denervation</li></ul>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-red">HAEM</span><span class="card-title">Active Upper GI Bleed / Massive Haemoptysis</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="good">SALAD technique: continuous suctioning during laryngoscopy with two suction devices</li><li class="good">Video laryngoscopy preferred — wider field, partially tolerates contamination</li><li>Head-up or left lateral position → reduces aspiration risk</li><li class="warn">Ketamine: tachycardia may worsen variceal haemorrhage → etomidate preferred in active variceal bleeding</li><li class="warn">Haemorrhagic shock: etomidate 0.2 mg/kg or ketamine 0.5 mg/kg depending on haemodynamics</li></ul>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-red">SEPSIS</span><span class="card-title">Septic Shock</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="danger">Post-intubation cardiovascular collapse extremely common — pre-empt aggressively</li><li class="good">Noradrenaline infusion running BEFORE RSI: 0.05–0.3 µg/kg/min</li><li class="good">Ketamine or etomidate both acceptable. SCCM 2023: no outcome difference.</li><li class="danger">Propofol → absolutely avoid</li><li class="warn">PEEP post-intubation: ↑PEEP ↓venous return → worsens hypotension; titrate carefully</li><li>Push-dose epi 10–20 µg IV as bridge if acute collapse</li></ul>
+    <div class="attending-note"><strong>ATTENDING NOTE</strong>More deaths from post-intubation cardiovascular collapse in sepsis than from failed intubation itself. Noradrenaline running before induction is non-negotiable when MAP is borderline. RSI drugs unmask whatever sympathetic drive was keeping them alive.</div>
+  </div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-teal">STATUS</span><span class="card-title">Status Epilepticus Requiring RSI</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li>RSI indicated after failed 2nd-line agents (benzos + levetiracetam/valproate/phenytoin)</li><li class="good">Propofol: preferred induction (anticonvulsant properties)</li><li class="good">Ketamine: second option — NMDA antagonist, may terminate refractory status</li><li class="warn">Post-intubation: propofol infusion 2–10 mg/kg/h OR midazolam infusion as maintenance AED</li><li>Continue AED loading doses even after RSI — motor cessation ≠ electrical seizure cessation</li><li>Continuous EEG monitoring: target burst suppression if refractory SE</li></ul>
+  </div></div>
+  <div class="yt-label">▶ WATCH ON YOUTUBE</div>
+  <div class="yt-row">
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=obstetric+RSI+pregnancy+intubation" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> Obstetric RSI</a>
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=paediatric+emergency+intubation+RSI+children" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> Paediatric RSI</a>
+    <a class="yt-btn" href="https://www.youtube.com/results?search_query=post+intubation+hypotension+management+sepsis" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg> Post-intubation Hypotension</a>
+  </div>
+</div>
+
+<!-- DOSE CALC -->
+<div class="tab-panel" id="tab-dosecalc">
+  <div class="section-title">Weight-Based RSI Dose Calculator</div>
+  <div class="calc-panel">
+    <div style="font-weight:600;font-size:12.5px;margin-bottom:10px">⚖ Enter Patient Weight</div>
+    <div class="calc-row">
+      <input class="calc-input" id="weightInput" type="number" placeholder="70" min="1" max="300">
+      <span class="calc-label">kg — Actual Body Weight (TBW)</span>
+    </div>
+    <div class="calc-row">
+      <input class="calc-input" id="ibwInput" type="number" placeholder="IBW" min="1" max="200">
+      <span class="calc-label">kg — Ideal Body Weight (for rocuronium + Vt)</span>
+    </div>
+    <button class="calc-btn" onclick="calculateDoses()">CALCULATE DOSES</button>
+    <div id="calcOutput" style="margin-top:12px;display:none">
+      <div style="font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">RSI DOSES</div>
+      <div id="calcResults"></div>
+    </div>
+  </div>
+  <div class="section-title">IBW Formula Reference</div>
+  <div class="alert alert-blue"><span class="alert-icon">ℹ</span><div><strong>IBW Male:</strong> 50 + 2.3 × (height[cm] ÷ 2.54 − 60) kg<br><strong>IBW Female:</strong> 45.5 + 2.3 × (height[cm] ÷ 2.54 − 60) kg<br><span style="color:var(--muted);font-size:11px">TBW: succinylcholine, propofol, fentanyl, atropine, sugammadex · IBW: rocuronium, ventilator Vt</span></div></div>
+  <div class="section-title">Quick Reference Table</div>
+  <table class="drug-table"><thead><tr><th>Drug</th><th>Dose</th><th>Wt Basis</th><th>Notes</th></tr></thead><tbody>
+    <tr><td><span class="drug-name">Ketamine</span></td><td><span class="dose-val">1–2 mg/kg</span></td><td>TBW</td><td>Shock: 0.5–1 mg/kg · DSI: 0.5 mg/kg</td></tr>
+    <tr><td><span class="drug-name">Etomidate</span></td><td><span class="dose-val">0.2–0.3 mg/kg</span></td><td>TBW</td><td>Shock/elderly: 0.1–0.15 mg/kg</td></tr>
+    <tr><td><span class="drug-name">Propofol</span></td><td><span class="dose-val">1–2 mg/kg</span></td><td>TBW</td><td>Unstable: 0.5 mg/kg · Max 200 mg</td></tr>
+    <tr><td><span class="drug-name">Midazolam</span></td><td><span class="dose-val">0.1–0.3 mg/kg</span></td><td>TBW</td><td>Slow onset — last resort for RSI</td></tr>
+    <tr><td><span class="drug-name">Succinylcholine</span></td><td><span class="dose-val">1.5 mg/kg</span></td><td>TBW</td><td>Paeds &lt;10 kg: 2 mg/kg</td></tr>
+    <tr><td><span class="drug-name">Rocuronium</span></td><td><span class="dose-val">1.2 mg/kg</span></td><td>IBW</td><td>0.6 mg/kg = standard dose, NOT for RSI</td></tr>
+    <tr><td><span class="drug-name">Fentanyl (pre-tx)</span></td><td><span class="dose-val">1–3 µg/kg</span></td><td>TBW</td><td>Give 60–90 sec before induction</td></tr>
+    <tr><td><span class="drug-name">Lidocaine (pre-tx)</span></td><td><span class="dose-val">1.5 mg/kg</span></td><td>TBW</td><td>Asthma/ICP · 3 min before · Max 100 mg</td></tr>
+    <tr><td><span class="drug-name">Atropine (paeds)</span></td><td><span class="dose-val">0.02 mg/kg</span></td><td>TBW</td><td>Min 0.1 mg · Max 0.5 mg child / 1 mg adult</td></tr>
+    <tr><td><span class="drug-name">Sugammadex CICV</span></td><td><span class="dose-val">16 mg/kg</span></td><td>TBW</td><td>Immediate reversal rocuronium · ~90 sec onset</td></tr>
+    <tr><td><span class="drug-name">Push-dose Epi</span></td><td><span class="dose-val">10–20 µg IV</span></td><td>Fixed</td><td>Repeat q1–2 min · bridge to infusion</td></tr>
+  </tbody></table>
+</div>
+
+<!-- SCCM 2023 -->
+<div class="tab-panel" id="tab-guidelines">
+  <div class="section-title">SCCM 2023 — All Recommendations</div>
+  <div class="alert alert-blue"><span class="alert-icon">📚</span><div>Acquisto NM et al. <em>Crit Care Med.</em> 2023;51(10):1411–1430. GRADE methodology. 10 PICO questions from 35 proposed. 1 strong · 7 conditional · 2 best practice statements. 20-member interdisciplinary panel (EM, CCM, Anaesthesia, Pharmacy, Nursing, RT).</div></div>
+  <div class="card open"><div class="card-header" onclick="toggleCard(this)"><span class="g-cond g-pill">Conditional · Very Low QoE</span><span class="card-title">1. Positioning — Semi-Fowler</span><span class="card-arrow">›</span></div><div class="card-body"><p style="font-size:12.5px;margin-top:6px">Suggest <strong>semi-Fowler position (head + torso inclined 20–30°)</strong>. Mixed RCT evidence; simulation/observational data support improved FPS and aspiration risk. No harm. Combine with sniffing position when possible.</p></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="g-cond g-pill">Conditional · Low QoE</span><span class="card-title">2. Pre-oxygenation (Anticipated Difficult Laryngoscopy) — HFNO</span><span class="card-arrow">›</span></div><div class="card-body"><p style="font-size:12.5px;margin-top:6px">Suggest <strong>HFNO</strong> when difficult laryngoscopy anticipated. Provides apnoeic oxygenation during intubation, extending safe apnoea time.</p></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="g-cond g-pill">Conditional · Low QoE</span><span class="card-title">3. Pre-oxygenation (Severe Hypoxaemia PaO₂/FiO₂ &lt;150) — NIPPV</span><span class="card-arrow">›</span></div><div class="card-body"><p style="font-size:12.5px;margin-top:6px">Suggest <strong>NIPPV (NIV/BiPAP)</strong> for pre-oxygenation. Alveolar recruitment before apnoea → meaningful SpO₂ improvement at time of laryngoscopy.</p></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="g-cond g-pill">Conditional · Very Low QoE</span><span class="card-title">4. Medication-Assisted Pre-oxygenation — DSI/Ketamine</span><span class="card-arrow">›</span></div><div class="card-body"><p style="font-size:12.5px;margin-top:6px">Suggest medication-assisted pre-oxygenation (e.g. <strong>ketamine 0.5–1 mg/kg DSI</strong>) when patient cannot tolerate mask/NIPPV/HFNO due to agitation or delirium.</p></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="g-bps g-pill">Best Practice Statement</span><span class="card-title">5. NG Tube Decompression</span><span class="card-arrow">›</span></div><div class="card-body"><p style="font-size:12.5px;margin-top:6px">Advise NG decompression when benefit outweighs risk in <strong>high-aspiration-risk patients</strong> (ileus, bowel obstruction, massive distension). Not a blanket recommendation for all RSI.</p></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="g-insuff g-pill">Insufficient Evidence</span><span class="card-title">6. Peri-Intubation Vasopressors vs IV Fluids</span><span class="card-arrow">›</span></div><div class="card-body"><p style="font-size:12.5px;margin-top:6px">Insufficient evidence to recommend vasopressors over IV fluids in hypotensive critically ill patients undergoing RSI. No demonstrated difference in hypotension or cardiac arrest rates. Clinical judgement required — push-dose vasopressors are physiologically reasonable.</p></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="g-bps g-pill">Best Practice Statement</span><span class="card-title">7. Induction Agent — Always Use One With NMBA</span><span class="card-arrow">›</span></div><div class="card-body"><p style="font-size:12.5px;margin-top:6px">Always administer a sedative-hypnotic induction agent when an NMBA is given for intubation. <strong>Never give NMBA alone</strong> — patient will be awake, paralysed, and aware.</p></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="g-cond g-pill">Conditional · Moderate QoE</span><span class="card-title">8. Induction Agent Selection — No Significant Difference</span><span class="card-arrow">›</span></div><div class="card-body"><p style="font-size:12.5px;margin-top:6px">No significant difference between <strong>etomidate vs ketamine/midazolam/propofol</strong> regarding mortality, peri-intubation hypotension, or vasopressor use through discharge. Select based on individual patient haemodynamics.</p></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="g-against g-pill">Conditional Against · Low QoE</span><span class="card-title">9. Etomidate + Corticosteroids — Against Routine Use</span><span class="card-arrow">›</span></div><div class="card-body"><p style="font-size:12.5px;margin-top:6px">Suggest <strong>against</strong> routine corticosteroid administration to counteract etomidate-induced adrenal suppression. No mortality benefit demonstrated. Does not apply to patients with independent corticosteroid indications (septic shock, pre-existing adrenal insufficiency).</p></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="g-strong g-pill">Strong · Low QoE</span><span class="card-title">10. NMBA — Use One (Only Strong Recommendation)</span><span class="card-arrow">›</span></div><div class="card-body"><p style="font-size:12.5px;margin-top:6px">Recommend administering NMBA when sedative-hypnotic used for intubation. Improves first-pass success, reduces vomiting, improves intubating conditions. <em>This is the sole strong recommendation in the entire guideline.</em></p></div></div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="g-cond g-pill">Conditional · Low QoE</span><span class="card-title">11. NMBA Selection — Either Rocuronium or Succinylcholine</span><span class="card-arrow">›</span></div><div class="card-body"><p style="font-size:12.5px;margin-top:6px">Either acceptable — no significant difference in mortality, FPS, adverse events, or awareness risk. When succinylcholine is contraindicated → rocuronium 1.2 mg/kg. Caution: rocuronium's prolonged duration may delay recognition of inadequate post-intubation sedation — use protocolised analgosedation.</p></div></div>
+  <div class="section-title">EUSEM 2024 — Key Divergences</div>
+  <div class="card"><div class="card-header" onclick="toggleCard(this)"><span class="chip chip-blue">EUSEM</span><span class="card-title">European Society for Emergency Medicine Commentary (Eur J Emerg Med 2024)</span><span class="card-arrow">›</span></div><div class="card-body">
+    <ul class="cl"><li class="good">"<strong>Rocketamine</strong>" (ketamine + rocuronium) as default EM combination — high therapeutic index, simplified dosing, haemodynamically sound</li><li class="danger">Propofol: explicitly NOT recommended in critically ill (more directive than SCCM)</li><li class="good">Apnoeic oxygenation: "should be used whenever possible" — stronger stance than SCCM</li><li class="good">DSI/ketamine: strong endorsement for agitated patients</li><li class="warn">Sugammadex availability: framed as prerequisite before committing to rocuronium-only RSI strategy</li><li>Ketamine in TBI: explicitly rehabilitated — use when haemodynamic instability present</li></ul>
+  </div></div>
+</div>
+
+</div><!-- end content -->
+<div class="footer">RSI Anaesthesia Reference · SCCM 2023 · EUSEM 2024 · PUMA · Educational & Clinical Reference</div>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 57, behavior: 'smooth' });
+}
+function toggleCard(header) {
+  header.parentElement.classList.toggle('open');
+}
+function calculateDoses() {
+  const wt = parseFloat(document.getElementById('weightInput').value);
+  const ibw = parseFloat(document.getElementById('ibwInput').value) || wt;
+  if (!wt || wt <= 0) { alert('Please enter a valid weight.'); return; }
+  const drugs = [
+    { name:'Ketamine', note:'RSI (1–2 mg/kg TBW)', d1: wt*1, d2: wt*2, unit:'mg' },
+    { name:'Ketamine DSI', note:'Dissociative (0.5 mg/kg)', d1: wt*0.5, d2: null, unit:'mg' },
+    { name:'Etomidate', note:'0.2–0.3 mg/kg TBW', d1: wt*0.2, d2: wt*0.3, unit:'mg' },
+    { name:'Propofol', note:'1–2 mg/kg TBW', d1: wt*1, d2: wt*2, unit:'mg' },
+    { name:'Midazolam', note:'0.1–0.2 mg/kg TBW', d1: wt*0.1, d2: wt*0.2, unit:'mg' },
+    { name:'Succinylcholine', note:'1.5 mg/kg TBW', d1: wt*1.5, d2: null, unit:'mg' },
+    { name:'Rocuronium RSI', note:'1.2 mg/kg IBW', d1: ibw*1.2, d2: null, unit:'mg' },
+    { name:'Fentanyl (pre-tx)', note:'1–3 µg/kg TBW', d1: wt*1, d2: wt*3, unit:'µg' },
+    { name:'Lidocaine (pre-tx)', note:'1.5 mg/kg TBW', d1: wt*1.5, d2: null, unit:'mg' },
+    { name:'Atropine (paeds)', note:'0.02 mg/kg TBW', d1: Math.max(0.1, wt*0.02), d2: null, unit:'mg' },
+    { name:'Sugammadex CICV', note:'16 mg/kg TBW', d1: wt*16, d2: null, unit:'mg', alert:true },
+    { name:'Sugammadex (deep block)', note:'4 mg/kg TBW', d1: wt*4, d2: null, unit:'mg' },
+  ];
+  const vtLow = Math.round(ibw * 6);
+  const vtHigh = Math.round(ibw * 8);
+  let html = drugs.map(d => {
+    const d2str = d.d2 ? `–${d.d2.toFixed(0)}` : '';
+    const color = d.alert ? 'var(--danger)' : 'var(--accent2)';
+    return `<div class="calc-drug-row">
+      <span class="calc-drug-name">${d.name} <span style="color:var(--muted);font-size:10px">${d.note}</span></span>
+      <span class="calc-drug-dose" style="color:${color}">${d.d1.toFixed(1)}${d2str} ${d.unit}</span>
+    </div>`;
+  }).join('');
+  html += `<div class="calc-drug-row"><span class="calc-drug-name">Tidal Volume <span style="color:var(--muted);font-size:10px">6–8 mL/kg IBW (${ibw} kg)</span></span><span class="calc-drug-dose">${vtLow}–${vtHigh} mL</span></div>`;
+  document.getElementById('calcResults').innerHTML = html;
+  document.getElementById('calcOutput').style.display = 'block';
+}
+</script>
+</body>
+</html>
